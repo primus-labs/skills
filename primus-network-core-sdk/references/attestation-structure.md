@@ -42,15 +42,10 @@ const data = JSON.parse(raw);
 
 Note: Plaintext fields include a `.count` suffix entry (e.g. `"fieldName.count": "1"`) indicating how many values matched the JSONPath. Hash and condition fields do not include the `.count` entry.
 
-## Differences from network-js-sdk attestation
+## Network JS SDK compatibility
 
-| | `network-core-sdk` | `network-js-sdk` |
-|---|---|---|
-| Data location | `attestResult[0].attestation.data` | `attestResult[0].data` |
-| Has `signature` field | Yes (`attestResult[0].signature`) | Separate field |
-| Has `attestorUrl` | Yes | No |
-| Has `attestationTime` | Yes (ms) | No |
-| Structure | Object with nested `attestation` | Flat object |
+Both Network SDKs expose the payload at `attestResult[0].attestation.data`.
+The outer result contains `taskId`, `reportTxHash`, `signature`, `attestorUrl` and `attestationTime`.
 
 ## Timestamp Validation
 

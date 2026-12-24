@@ -62,6 +62,11 @@ function run() {
   checkIncludes(skill, "attestResult[0]",
     "SKILL.md must document that attestResult is an array accessed at [0].");
 
+  checkIncludes(skill, "attestResult[0].attestation.data",
+    "SKILL.md must read the payload from the nested attestation.");
+  assert(!skill.includes("attestResult[0].data"),
+    "SKILL.md incorrectly reads data from the outer task result.");
+
   checkIncludes(skill, "JSON.parse(att.data)",
     "SKILL.md must warn that att.data may be a JSON string and needs parsing.");
 
@@ -116,7 +121,7 @@ function run() {
   console.log("[ok] CDN dynamic import warning is present.");
   console.log("[ok] attest() spread pattern is documented.");
   console.log("[ok] attestResult array access (attestResult[0]) is documented.");
-  console.log("[ok] att.data JSON parsing caveat is documented.");
+  console.log("[ok] Nested attestation data access and JSON parsing are documented.");
   console.log("[ok] ensureCorrectChain is referenced.");
   console.log("[ok] Error code 4902 handling is documented.");
   console.log("[ok] verifyAndPollTaskResult is mentioned.");
