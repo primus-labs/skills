@@ -73,7 +73,7 @@ if (verifyResult === true) {
 | | `zktls-js-sdk` | `network-js-sdk` |
 |---|---|---|
 | Root type | Plain object | Array (take `[0]`) |
-| `data` field | `attestation.data` | `attestResult[0].data` |
+| `data` field | `attestation.data` | `attestResult[0].attestation.data` |
 | Has `taskId` | No | Yes |
 | Has `reportTxHash` | No | Yes |
 | Has `signatures` | Yes (array) | Separate field |

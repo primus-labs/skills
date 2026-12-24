@@ -84,8 +84,16 @@ export default defineConfig({
 3. Initialize the SDK: `await primusNetwork.init(window.ethereum, chainId)`.
 4. Call `submitTask({ templateId, address })` — triggers an on-chain transaction.
 5. Spread both result objects into `attest()`.
-6. Extract and display `attestResult[0].data` prominently — this is the verified payload.
+6. Extract and display `attestResult[0].attestation.data` prominently — this is the verified payload.
 7. Optionally call `verifyAndPollTaskResult` for on-chain finality confirmation.
+
+Read the payload before showing success. Keep the outer result for task polling.
+
+```js
+const att = attestResult[0]?.attestation;
+if (att?.data == null) throw new Error("Missing attestation data");
+const data = typeof att.data === "string" ? JSON.parse(att.data) : att.data;
+```
 
 ## Working Rules
 
@@ -94,7 +102,7 @@ export default defineConfig({
 - Declare all DOM refs before any function that uses them. In ES modules, `let`/`const` are not hoisted — referencing `logEl` inside a function before the `const logEl = ...` line throws a ReferenceError.
 - Always spread both objects into `attest()`: `{ ...submitTaskParams, ...submitTaskResult }`. Missing either causes the call to fail.
 - `attestResult` is an array. Always access `attestResult[0]`, never `attestResult.taskId` directly.
-- Always try to parse `att.data` — it may arrive as a JSON string. Use `try { JSON.parse(att.data) } catch (_) {}` before displaying.
+- Route missing data and JSON parse errors to `showError()` before displaying a result.
 - Call `ensureCorrectChain()` after getting wallet accounts and before `primusNetwork.init()`. Handle error code `4902` by calling `wallet_addEthereumChain`. See `references/chains.md` for the full implementation.
 - Default to Base Sepolia (`chainId: 84532`) for new projects. Use Base mainnet (`8453`) when the user specifies production.
 - `verifyAndPollTaskResult` is optional — only include it when the user needs on-chain finality confirmation.
@@ -104,8 +112,8 @@ export default defineConfig({
 - `primusNetwork.supportedChainIds` → `[84532, 8453]`
 - `submitTask({ templateId, address })` registers the task on-chain and returns `{ taskId, taskTxHash, taskAttestors }`.
 - `attest(params)` triggers the Primus browser extension popup for user authentication with the target service. This is the longest-running step.
-- `attest()` returns an **array**. The attestation object is at `[0]`.
-- `attestResult[0].data` contains the verified off-chain payload. Always surface it in the UI and log it with `console.log`.
+- `attest()` returns an **array**. The first task result wraps the attestation at `attestResult[0].attestation`.
+- Display the parsed `data` in the UI and log it with `console.log`. The [Network result](https://docs.primuslabs.xyz/build/misc/attestation-structure/) keeps `taskId` and `reportTxHash` on `attestResult[0]`.
 - `verifyAndPollTaskResult({ taskId, reportTxHash })` polls for on-chain confirmation. Default interval: 2000ms, timeout: 60s.
 - The full `attestResult[0]` object can be POSTed to a backend for signature verification against Primus contracts.
 - `attConditions` enables privacy-preserving proofs: `[{ field, op: "SHA256" }]` hashes the value; `[{ field, op: ">", value }]` proves a threshold without revealing the actual value.
